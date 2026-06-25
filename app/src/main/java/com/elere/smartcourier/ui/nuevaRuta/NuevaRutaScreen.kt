@@ -15,11 +15,38 @@ import com.elere.smartcourier.domain.model.EstadoEnvio
 import com.elere.smartcourier.ui.components.EnvioCardCompact
 import androidx.navigation.NavController
 import com.elere.smartcourier.navigation.Screen
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.room.Room
+import com.elere.smartcourier.data.local.EnvioEntity
+import com.elere.smartcourier.data.local.SmartCourierDatabase
+import com.elere.smartcourier.data.repository.EnviosRepository
+import com.elere.smartcourier.ui.viewmodel.EnviosViewModel
+import com.elere.smartcourier.ui.viewmodel.EnviosViewModelFactory
+import androidx.compose.material3.Button
 
 @Composable
 fun NuevaRutaScreen(
     navController: NavController
 ) {
+
+    val context = LocalContext.current
+
+    val database = Room.databaseBuilder(
+        context,
+        SmartCourierDatabase::class.java,
+        "smartcourier_db"
+    ).build()
+
+    val repository = EnviosRepository(database.envioDao())
+
+    val viewModel: EnviosViewModel = viewModel(
+        factory = EnviosViewModelFactory(repository)
+    )
+
+    val envios by viewModel.envios.collectAsState()
 
     val envioPrueba = Envio(
         cliente = "Juan Pérez",
@@ -47,5 +74,25 @@ fun NuevaRutaScreen(
                 navController.navigate(Screen.DetalleEnvio.route)
             }
         )
+
+        Button(
+            onClick = {
+                viewModel.agregarEnvio(
+                    EnvioEntity(
+                        cliente = "Cliente Room",
+                        telefono = "099 000 000",
+                        origen = "Tres Cruces",
+                        destino = "Pocitos",
+                        descripcion = "Paquete guardado en Room",
+                        precio = 500.0,
+                        estado = "PENDIENTE"
+                    )
+                )
+            }
+        ) {
+            Text(text = "Guardar envío de prueba")
+        }
+
+        Text(text = "Envíos guardados: ${envios.size}")
     }
 }
