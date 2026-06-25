@@ -12,6 +12,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.elere.smartcourier.navigation.AppNavigation
+import com.elere.smartcourier.ui.home.HomeScreen
 import com.elere.smartcourier.ui.theme.SmartCourierTheme
 
 class MainActivity : ComponentActivity() {
@@ -21,8 +23,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             SmartCourierTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "SmartCourier",
+                    AppNavigation(
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
